@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ByteQuiz — Live Tech Quiz Arena</title>
+  <meta name="description" content="Timed quizzes on Docker, AWS, Linux, Git, Networking and DevOps with a live leaderboard." />
+  <meta name="theme-color" content="#07070d" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg__glow bg__glow--a"></div>
+    <div class="bg__glow bg__glow--b"></div>
+    <div class="bg__noise"></div>
+  </div>
+
+  <!-- ================= NAV ================= -->
+  <header class="nav">
+    <a href="#" class="logo" id="logo" aria-label="ByteQuiz home">
+      <span class="logo__mark">B<span>?</span></span>
+      <span class="logo__text">Byte<b>Quiz</b></span>
+    </a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="#tracks">Tracks</a>
+      <a href="#scoring">Scoring</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <button class="nav__link-btn" id="open-bank" type="button">Question bank</button>
+    </nav>
+    <div class="status" id="status" title="Backend and database status">
+      <span class="status__dot"></span><span id="status-text">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- ================= HOME VIEW ================= -->
+  <main id="home-view" class="view">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="chip chip--live reveal"><span class="pulse"></span> Live arena · <span id="hero-qcount">60</span> questions · 6 tracks</p>
+        <h1 class="hero__title reveal" id="hero-title">Think fast.<br />Ship <span class="grad">smarter.</span></h1>
+        <p class="hero__lead reveal">
+          Timed quizzes on <b>Docker</b>, <b>AWS</b>, <b>Linux</b>, <b>Git</b>, <b>Networking</b> and <b>DevOps</b>.
+          Beat the clock, build answer streaks and climb the live leaderboard.
+        </p>
+        <div class="hero__cta reveal">
+          <a href="#tracks" class="btn btn--primary" id="cta-start">Start a quiz <span class="btn__arrow">→</span></a>
+          <a href="#leaderboard" class="btn btn--ghost">View leaderboard</a>
+        </div>
+      </div>
+
+      <div class="hero__visual reveal" id="hero-visual">
+        <div class="terminal" id="terminal">
+          <div class="terminal__bar">
+            <span></span><span></span><span></span>
+            <p>bytequiz — zsh</p>
+          </div>
+          <pre class="terminal__body" id="terminal-body" aria-hidden="true"></pre>
+        </div>
+        <div class="float-chip float-chip--a">+150 pts</div>
+        <div class="float-chip float-chip--b"><span class="flame">▲</span> x5 streak</div>
+        <div class="float-chip float-chip--c">⏱ 20s</div>
+      </div>
+      <div class="grid-floor" aria-hidden="true"></div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>docker compose up -d</span><span>chmod 600 .env</span><span>git push origin main</span><span>Application Load Balancer</span><span>127.0.0.1</span><span>Auto Scaling Group</span><span>terraform apply</span><span>WebDriverWait</span><span>pg_isready</span><span>HTTP 503</span><span>mkdir -p</span><span>CI/CD</span>
+        <span>docker compose up -d</span><span>chmod 600 .env</span><span>git push origin main</span><span>Application Load Balancer</span><span>127.0.0.1</span><span>Auto Scaling Group</span><span>terraform apply</span><span>WebDriverWait</span><span>pg_isready</span><span>HTTP 503</span><span>mkdir -p</span><span>CI/CD</span>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <section class="section">
+      <dl class="stats">
+        <div class="stat reveal"><dt>Questions</dt><dd id="stat-questions">0</dd></div>
+        <div class="stat reveal"><dt>Games played</dt><dd id="stat-games">0</dd></div>
+        <div class="stat reveal"><dt>Players</dt><dd id="stat-players">0</dd></div>
+        <div class="stat reveal"><dt>Avg accuracy</dt><dd><span id="stat-accuracy">0</span>%</dd></div>
+      </dl>
+    </section>
+
+    <!-- Tracks -->
+    <section class="section" id="tracks">
+      <div class="section__head reveal">
+        <p class="kicker">// 01 — choose your track</p>
+        <h2>Pick a stack. <span class="muted">Prove you know it.</span></h2>
+      </div>
+      <div class="tracks" id="tracks-grid" aria-live="polite">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    </section>
+
+    <!-- Scoring -->
+    <section class="section" id="scoring">
+      <div class="section__head reveal">
+        <p class="kicker">// 02 — how scoring works</p>
+        <h2>Right answers score. <span class="muted">Fast ones score more.</span></h2>
+      </div>
+      <div class="bento">
+        <article class="bento__card reveal">
+          <span class="bento__num">100</span>
+          <h3>Correct answer</h3>
+          <p>Every correct answer earns base points. Wrong answers or timeouts earn zero.</p>
+        </article>
+        <article class="bento__card reveal">
+          <span class="bento__num">+50</span>
+          <h3>Speed bonus</h3>
+          <p>You get 20 seconds per question. The faster you answer, the bigger the bonus.</p>
+          <div class="speedbar"><span></span></div>
+        </article>
+        <article class="bento__card reveal">
+          <span class="bento__num">+50</span>
+          <h3>Streak bonus</h3>
+          <p>Chain correct answers: +10 per streak level, up to +50 per question.</p>
+          <div class="streak-dots"><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="bento__card bento__card--wide reveal">
+          <h3>Scored on the server</h3>
+          <p>Correct answers never reach your browser. Every answer is checked and saved in PostgreSQL, so the leaderboard can't be faked.</p>
+          <code class="bento__code">POST /api/attempts/:id/answers → { correct, points, streak }</code>
+        </article>
+      </div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section class="section" id="leaderboard">
+      <div class="section__head reveal">
+        <p class="kicker">// 03 — leaderboard</p>
+        <h2>Hall of <span class="grad">fame.</span></h2>
+      </div>
+      <div class="tabs reveal" id="lb-tabs" role="tablist" aria-label="Leaderboard filter">
+        <button class="tab is-active" data-topic="all" role="tab" aria-selected="true">All</button>
+      </div>
+      <div class="podium" id="podium"></div>
+      <ol class="board" id="board" aria-live="polite"></ol>
+    </section>
+  </main>
+
+  <!-- ================= QUIZ VIEW ================= -->
+  <section id="quiz-view" class="view quiz" hidden>
+    <div class="quiz__top">
+      <button class="icon-btn" id="quit-btn" type="button" aria-label="Quit quiz">✕</button>
+      <span class="topic-chip" id="quiz-topic">Docker</span>
+      <div class="quiz__progress" id="quiz-progress" aria-label="Progress"></div>
+      <div class="quiz__score">
+        <span class="streak" id="quiz-streak" hidden><span class="flame">▲</span> x<b id="quiz-streak-n">0</b></span>
+        <span class="score-label">Score</span>
+        <strong id="quiz-score">0</strong>
+      </div>
+    </div>
+
+    <div class="quiz__stage">
+      <div class="timer" id="timer">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="timer__track" cx="60" cy="60" r="52" />
+          <circle class="timer__ring" id="timer-ring" cx="60" cy="60" r="52" />
+        </svg>
+        <span class="timer__text" id="timer-text">20</span>
+      </div>
+
+      <p class="quiz__counter" id="quiz-counter">Question 1 of 10</p>
+      <h2 class="quiz__question" id="question-text">…</h2>
+      <p class="quiz__difficulty" id="question-difficulty"></p>
+
+      <div class="options" id="options" role="group" aria-label="Answer options"></div>
+
+      <div class="feedback" id="feedback" hidden>
+        <div class="feedback__head">
+          <strong id="feedback-title">Correct!</strong>
+          <span id="feedback-points">+0</span>
+        </div>
+        <p id="feedback-text"></p>
+        <button class="btn btn--primary" id="next-btn" type="button">Next question <span class="btn__arrow">→</span></button>
+        <small class="hint">Press <kbd>Enter</kbd></small>
+      </div>
+      <p class="hint hint--keys">Tip: press <kbd>1</kbd>–<kbd>4</kbd> to answer</p>
+    </div>
+  </section>
+
+  <!-- ================= RESULT VIEW ================= -->
+  <section id="result-view" class="view result" hidden>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="result__card">
+      <p class="kicker" id="result-topic">// docker · complete</p>
+      <h2 class="result__grade" id="result-grade">Senior Engineer</h2>
+      <div class="result__score"><span id="result-score">0</span><small>pts</small></div>
+
+      <div class="result__grid">
+        <div class="ring" id="result-ring" style="--p:0">
+          <span id="result-accuracy">0%</span><small>accuracy</small>
+        </div>
+        <ul class="result__facts">
+          <li><span>Correct</span><b id="result-correct">0/10</b></li>
+          <li><span>Best streak</span><b id="result-streak">0</b></li>
+          <li><span>Time</span><b id="result-time">0s</b></li>
+          <li><span>Global rank</span><b id="result-rank">#0</b></li>
+        </ul>
+      </div>
+
+      <div class="result__actions">
+        <button class="btn btn--primary" id="again-btn" type="button">Play again <span class="btn__arrow">↻</span></button>
+        <button class="btn btn--ghost" id="home-btn" type="button">All tracks</button>
+        <button class="btn btn--ghost" id="review-btn" type="button">Review answers</button>
+      </div>
+      <ol class="review" id="review" hidden></ol>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer" id="footer">
+    <p class="logo"><span class="logo__mark">B<span>?</span></span><span class="logo__text">Byte<b>Quiz</b></span></p>
+    <p>DevOps for Cloud Computing — Semester Project</p>
+    <p class="footer__server">served by <code id="server-name">…</code> · <span class="health-state" id="health-state">…</span></p>
+    <button class="health-toggle" id="health-toggle" type="button">Toggle instance health (admin)</button>
+  </footer>
+
+  <!-- ================= START DIALOG ================= -->
+  <dialog class="dialog" id="start-dialog" aria-labelledby="start-title">
+    <form class="dialog__body" id="start-form" novalidate>
+      <button class="icon-btn dialog__close" type="button" data-close-start aria-label="Close">✕</button>
+      <div class="dialog__icon" id="start-icon"></div>
+      <h3 id="start-title">Docker</h3>
+      <p class="muted" id="start-tagline">Images, containers, volumes &amp; Compose</p>
+      <ul class="rules">
+        <li><b>10</b> questions</li>
+        <li><b>20s</b> per question</li>
+        <li><b>+50</b> speed bonus</li>
+        <li><b>+50</b> streak bonus</li>
+      </ul>
+      <label class="field">
+        <span>Your player name</span>
+        <input type="text" id="player-input" maxlength="30" autocomplete="nickname" placeholder="e.g. zainab_dev" />
+      </label>
+      <p class="form-error" id="start-error" role="alert"></p>
+      <button class="btn btn--primary btn--block" id="start-btn" value="default">Start quiz <span class="btn__arrow">→</span></button>
+    </form>
+  </dialog>
+
+  <!-- ================= QUESTION BANK DIALOG ================= -->
+  <dialog class="dialog dialog--wide" id="bank-dialog" aria-labelledby="bank-title">
+    <form class="dialog__body" id="bank-form" novalidate>
+      <button class="icon-btn dialog__close" type="button" data-close-bank aria-label="Close">✕</button>
+      <p class="kicker">// admin</p>
+      <h3 id="bank-title">Add a question</h3>
+      <p class="muted">Requires the <code>ADMIN_KEY</code> from the server's <code>.env</code> file.</p>
+      <div class="bank-grid">
+        <label class="field"><span>Admin key</span><input type="password" id="bank-key" autocomplete="off" /></label>
+        <label class="field"><span>Track</span><select id="bank-topic"></select></label>
+      </div>
+      <label class="field"><span>Question</span><input type="text" id="bank-prompt" maxlength="300" /></label>
+      <div class="bank-options" id="bank-options">
+        <label class="bank-opt"><input type="radio" name="bank-correct" value="0" checked /><input type="text" placeholder="Option A (mark the correct one)" maxlength="200" /></label>
+        <label class="bank-opt"><input type="radio" name="bank-correct" value="1" /><input type="text" placeholder="Option B" maxlength="200" /></label>
+        <label class="bank-opt"><input type="radio" name="bank-correct" value="2" /><input type="text" placeholder="Option C" maxlength="200" /></label>
+        <label class="bank-opt"><input type="radio" name="bank-correct" value="3" /><input type="text" placeholder="Option D" maxlength="200" /></label>
+      </div>
+      <label class="field"><span>Explanation (optional)</span><input type="text" id="bank-explanation" maxlength="400" /></label>
+      <p class="form-error" id="bank-error" role="alert"></p>
+      <button class="btn btn--primary btn--block" type="submit">Save question</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/ui.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

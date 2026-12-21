@@ -1,0 +1,56 @@
+# Node.js API: 2 replicas behind an internal service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: bytequiz
+  labels: { app: backend, tier: api }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # zero-downtime updates
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend, tier: api }
+    spec:
+      containers:
+        - name: api
+          image: DOCKERHUB_USERNAME/bytequiz-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef: { name: bytequiz-config }
+          env:
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: bytequiz-secret, key: DB_PASSWORD } }
+            - name: ADMIN_KEY
+              valueFrom: { secretKeyRef: { name: bytequiz-secret, key: ADMIN_KEY } }
+            - name: SERVER_NAME                 # pod name is shown in the app footer
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+          readinessProbe:                       # only receive traffic when healthy
+            httpGet: { path: /api/health, port: 5000 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:                        # restart the container if it hangs
+            httpGet: { path: /api/health, port: 5000 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 250m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend                 # Nginx proxies /api/ to http://backend:5000
+  namespace: bytequiz
+spec:
+  type: ClusterIP
+  selector: { app: backend }
+  ports:
+    - port: 5000
+      targetPort: 5000

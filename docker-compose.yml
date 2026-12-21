@@ -1,0 +1,68 @@
+# ByteQuiz — 3-tier application: Nginx frontend + Node.js API + PostgreSQL
+#
+#   Browser ──► frontend (Nginx :80) ──/api──► backend (Node :5000) ──► db (PostgreSQL :5432)
+#
+# Start:  docker compose up -d --build
+# Stop:   docker compose down          (data is kept in the named volume)
+
+services:
+  db:
+    build: ./db                      # db/Dockerfile: postgres:16-alpine + schema/seed data
+    image: bytequiz-db:1.0
+    container_name: bytequiz-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-bytequiz}
+      POSTGRES_USER: ${DB_USER:-bytequiz}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file}
+    volumes:
+      - bytequiz_db_data:/var/lib/postgresql/data       # named volume = persistent data
+    networks:
+      - bytequiz_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-bytequiz} -d ${DB_NAME:-bytequiz}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 2s     # check every 2 s while starting -> healthy sooner
+
+  backend:
+    build: ./backend                 # backend/Dockerfile: node:22-alpine + Express API
+    image: bytequiz-backend:1.0
+    container_name: bytequiz-backend
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      DB_HOST: db                    # service name, resolved by Docker DNS on bytequiz_net
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-bytequiz}
+      DB_USER: ${DB_USER:-bytequiz}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_KEY: ${ADMIN_KEY:-}
+      SERVER_NAME: ${SERVER_NAME:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - bytequiz_net
+
+  frontend:
+    build: ./frontend                # frontend/Dockerfile: nginx:1.27-alpine + static site
+    image: bytequiz-frontend:1.0
+    container_name: bytequiz-frontend
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-80}:80"         # only the frontend is published to the host
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - bytequiz_net
+
+volumes:
+  bytequiz_db_data:                  # PostgreSQL data survives docker compose down / up
+
+networks:
+  bytequiz_net:                      # one common network for all three services
+    driver: bridge

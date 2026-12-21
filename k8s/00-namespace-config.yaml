@@ -1,0 +1,29 @@
+# Namespace + configuration for ByteQuiz on Kubernetes
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bytequiz
+---
+# Non-secret settings shared by the backend and database
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bytequiz-config
+  namespace: bytequiz
+data:
+  DB_HOST: "db"            # Kubernetes Service name of the database
+  DB_PORT: "5432"
+  DB_NAME: "bytequiz"
+  DB_USER: "bytequiz"
+  PORT: "5000"
+---
+# Secrets (stored base64-encoded by Kubernetes, not inside the images)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bytequiz-secret
+  namespace: bytequiz
+type: Opaque
+stringData:
+  DB_PASSWORD: "ByteQuiz_Strong_Pass_2026"
+  ADMIN_KEY: "admin-2026"
