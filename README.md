@@ -326,3 +326,5 @@ deactivate && docker rm -f selenium
 | Changed `init.sql` but nothing changed | It only runs on an empty volume, so run `docker compose down -v` then `up -d` |
 | "Invalid admin key" | Use the `ADMIN_KEY` value from `.env`, then restart with `docker compose up -d` after changing it |
 | Selenium `SessionNotCreatedException` | Update Google Chrome; Selenium downloads the matching driver automatically |
+
+Pipeline runs automatically on every push/commit to main.
